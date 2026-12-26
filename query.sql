@@ -55,3 +55,16 @@ VALUES(
     '2002-11-23',
     true
 );
+
+
+-- membuat tabel user
+create table user(
+    username VARCHAR(100),
+    password VARCHAR(100),
+    PRIMARY KEY(username)
+) ENGINE = InnoDB;
+
+select * from user
+
+INSERT INTO user (username, password)
+VALUES("rio", "achyar")

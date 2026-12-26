@@ -234,3 +234,143 @@ contoh di file :
 
 
 ---
+
+
+# SQL Injection
+## SQL Dengan Parameter
+- Saat membuat aplikasi, kita tidak mungkin akan melakukan hardcode perintah SQL di kode Golang kita
+- Biasanya kita akan menerima input data dari user, lalu membuat perintah SQL dari input user, dan mengirimnya menggunakan perintah SQL
+
+## SQL Injection
+- SQL Injection adalah sebuah teknik yang menyalahgunakan sebuah celah keamanan yang terjadi dalam lapisan basis data sebuah aplikasi.
+- Biasa, SQL Injection dilakukan dengan mengirim input dari user dengan perintah yang salah, sehingga menyebabkan hasil SQL yang kita buat menjadi tidak valid
+- SQL Injection sangat berbahaya, jika sampai kita salah membuat SQL, bisa jadi data kita tidak aman
+
+
+## Solusinya?
+- Jangan membuat query SQL secara manual dengan menggabungkan String secara bulat-bulat
+- Jika kita membutuhkan parameter ketika membuat SQL, kita bisa menggunakan function Execute atau Query dengan parameter yang akan kita bahas di chapter selanjutnya
+
+
+
+contoh di file :
+- []()
+
+---
+
+
+# SQL Dengan Parameter
+## SQL Dengan Parameter
+- Sekarang kita sudah tahu bahaya nya SQL Injection jika menggabungkan string ketika membuat query
+- Jika ada kebutuhan seperti itu, sebenarnya function Exec dan Query memiliki parameter tambahan yang bisa kita gunakan untuk mensubtitusi parameter dari function tersebut ke SQL query yang kita buat.
+- Untuk menandai sebuah SQL membutuhkan parameter, kita bisa gunakan karakter ? (tanda tanya)
+
+
+
+## Contoh SQL
+- SELECT username FROM user WHERE username = ? AND password = ? LIMIT 1
+- INSERT INTO user(username, password) VALUES (?, ?)
+- Dan lain-lain
+
+
+
+contoh di file :
+- []()
+
+
+
+---
+
+
+# Auto Increment
+## Auto Increment
+- Kadang kita membuat sebuah table dengan id auto increment
+- Dan kadang pula, kita ingin mengambil data id yang sudah kita insert ke dalam MySQL
+- Sebenarnya kita bisa melakukan query ulang ke database menggunakan SELECT LAST_INSERT_ID()
+- Tapi untungnya di Golang ada cara yang lebih mudah
+- Kita bisa menggunakan function (Result) LastInsertId() untuk mendapatkan Id terakhir yang dibuat secara auto increment 
+- Result adalah object yang dikembalikan ketika kita menggunakan function Exec
+
+
+
+contoh di file :
+- []()
+
+
+---
+
+
+# Prepare Statement
+
+## Query atau Exec dengan Parameter
+- Saat kita menggunakan Function Query atau Exec yang menggunakan parameter, sebenarnya implementasi dibawah nya menggunakan Prepare Statement
+- Jadi tahapan pertama statement nya disiapkan terlebih dahulu, setelah itu baru di isi dengan parameter
+- Kadang ada kasus kita ingin melakukan beberapa hal yang sama sekaligus, hanya berbeda parameternya. Misal insert data langsung banyak
+- Pembuatan Prepare Statement bisa dilakukan dengan manual, tanpa harus mennggunakan Query atau Exec dengan parameter
+
+
+## Prepare Statement
+- Saat kita membuat Prepare Statement, secara otomatis akan mengenali koneksi database yang digunakan
+- Sehingga ketika kita mengeksekusi Prepare Statement berkali-kali, maka akan menggunakan koneksi yang sama dan lebih efisien karena pembuatan prepare statement nya hanya sekali diawal saja
+- Jika menggunakan Query dan Exec dengan parameter, kita tidak bisa menjamin bahwa koneksi yang digunakan akan sama, oleh karena itu, bisa jadi prepare statement akan selalu dibuat berkali-kali walaupun kita menggunakan SQL yang sama
+- Untuk membuat Prepare Statement, kita bisa menggunakan function (DB) Prepare(context, sql)
+- Prepare Statement direpresentasikan dalam struct database/sql.Stmt
+- Sama seperti resource sql lainnya, Stmt harus di Close() jika sudah tidak digunakan lagi
+
+
+contoh di file :
+- []()
+
+---
+
+
+
+# Database Transaction
+## Database Transaction
+- Salah satu fitur andalan di database adalah transaction
+- Materi database transaction sudah saya bahas dengan tuntas di materi MySQL database, jadi silahkan - pelajari di course tersebut
+- Di course ini kita akan fokus bagaimana menggunakan database transaction di Golang
+
+
+## Transaction di Golang
+- Secara default, semua perintah SQL yang kita kirim menggunakan Golang akan otomatis di commit, atau istilahnya auto commit
+- Namun kita bisa menggunakan fitur transaksi sehingga SQL yang kita kirim tidak secara otomatis di commit ke database
+- Untuk memulai transaksi, kita bisa menggunakan function (DB) Begin(), dimana akan menghasilkan struct Tx yang merupakan representasi Transaction
+- Struct Tx ini yang kita gunakan sebagai pengganti DB untuk melakukan transaksi, dimana hampir semua function di DB ada di Tx, seperti Exec, Query atau Prepare
+- Setelah selesai proses transaksi, kita bisa gunakan function (Tx) Commit() untuk melakukan commit atau Rollback()
+
+
+contoh di file :
+- []()
+
+
+---
+
+
+# Repository Pattern
+## Repository Pattern
+
+- Dalam buku Domain-Driven Design, Eric Evans menjelaskan bahwa “repository is a mechanism for encapsulating storage, retrieval, and search behavior, which emulates a collection of objects”
+- Pattern Repository ini biasanya digunakan sebagai jembatan antar business logic aplikasi kita dengan semua perintah SQL ke database
+- Jadi semua perintah SQL akan ditulis di Repository, sedangkan business logic kode program kita hanya cukup menggunakan Repository tersebut
+
+
+## Diagram Repository Pattern
+
+- [https://docs.google.com/presentation/d/15pvN3L3HTgA9aIMNkm03PzzIwlff0WDE6hOWWut9pg8/edit?slide=id.gbcfff2dc3b_0_559#slide=id.gbcfff2dc3b_0_559](https://docs.google.com/presentation/d/15pvN3L3HTgA9aIMNkm03PzzIwlff0WDE6hOWWut9pg8/edit?slide=id.gbcfff2dc3b_0_559#slide=id.gbcfff2dc3b_0_559)
+
+
+## Entity / Model
+
+
+- Dalam pemrograman berorientasi object, biasanya sebuah tabel di database akan selalu dibuat representasinya sebagai class Entity atau Model, namun di Golang, karena tidak mengenal Class, jadi kita akan representasikan data dalam bentuk Struct
+- Ini bisa mempermudah ketika membuat kode program
+- Misal ketika kita query ke Repository, dibanding mengembalikan array, alangkah baiknya Repository melakukan konversi terlebih dahulu ke struct Entity / Model, sehingga kita tinggal menggunakan objectnya saja
+
+contoh di file :
+- []()
+
+
+---
+
+
