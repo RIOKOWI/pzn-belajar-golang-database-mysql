@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	conn "pzn-belajar-golang-database-mysql"
+	"strconv"
 	"testing"
 	"time"
 
@@ -356,3 +357,66 @@ func TestAutoIncrement(t *testing.T) {
 // --- PASS: TestAutoIncrement (0.01s)
 // PASS
 // ok      pzn-belajar-golang-database-mysql/tests 1.587s
+
+
+
+// PREPARE STATEMENT
+func TestPrepareStatement(t *testing.T) {
+	db := conn.GetConnection()
+	defer db.Close()
+
+	ctx := context.Background()
+
+	query := "INSERT INTO comments(email, comment) VALUES(?, ?)" // ? = agar input data aman dari sql 
+
+	statement, err := db.PrepareContext(ctx, query) // membuat prepare statement
+	if err != nil {
+		panic(err)
+	} 
+
+	defer statement.Close() // close jika sudah tidak di gunaka
+
+
+	for i := 0; i < 10; i++ { // perulangan untuk input 10 data
+		email := "rio" + strconv.Itoa(i) + "@gago.com" // masukan data email dengan param email
+		comment := "comment ke : " + strconv.Itoa(i) // masukan data comment dengan param comment
+		result, err := statement.ExecContext(ctx, email, comment) // eksekusi/masukan data pakaai statement yang sudah di buat diatas, tinggal kirim param
+		if err != nil { // cek kalo ada error
+			panic(err)
+		}
+		
+		lastCommentId, err := result.LastInsertId() // melihat id comment terakhir
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println("Comment id : ", lastCommentId) // tampilkan id komen terakhir sampai datanya habis
+		
+	}
+}
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestPrepareStatement$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestPrepareStatement
+// Connected
+// --- PASS: TestPrepareStatement (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.474s
+
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestPrepareStatement$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestPrepareStatement
+// Connected
+// Comment id :  4
+// Comment id :  5
+// Comment id :  6
+// Comment id :  7
+// Comment id :  8
+// Comment id :  9
+// Comment id :  10
+// Comment id :  11
+// Comment id :  12
+// Comment id :  13
+// --- PASS: TestPrepareStatement (0.02s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.715s
