@@ -11,6 +11,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 )
 
+// EXEC SQL
 func TestQuerySql(t *testing.T) {
 	db := conn.GetConnection() // connect ke db
 	defer db.Close() // close jika gak ada koneksi
@@ -36,6 +37,8 @@ func TestQuerySql(t *testing.T) {
 // ok      pzn-belajar-golang-database-mysql/tests 1.974s
 
 
+
+// QUERY CONTEXT
 func TestQueryContext(t *testing.T) {
 	db := conn.GetConnection() // connect ke db
 	defer db.Close() // close jika gak ada koneksi
@@ -76,6 +79,7 @@ func TestQueryContext(t *testing.T) {
 // ok      pzn-belajar-golang-database-mysql/tests 1.394s
 
 
+// COMPLEX QUERY
 func TestQuerySqlComplex(t *testing.T){
 	db := conn.GetConnection() // connect ke db
 	defer db.Close() // close jika gak ada koneksi
@@ -177,7 +181,7 @@ func TestQuerySqlComplex(t *testing.T){
 // ok      pzn-belajar-golang-database-mysql/tests 1.821s
 
 
-
+// SQL INJECTION
 func TestSqlInjection(t *testing.T){
 	db := conn.GetConnection() // connect ke db
 	defer db.Close() // close jika gak ada koneksi
@@ -230,3 +234,86 @@ func TestSqlInjection(t *testing.T){
 // --- PASS: TestSqlInjection (0.01s)
 // PASS
 // ok      pzn-belajar-golang-database-mysql/tests 2.173s
+
+
+// SAFE FROM SQL INJECTION
+func TestSqlInjectionSafe(t *testing.T){
+	db := conn.GetConnection() // connect ke db
+	defer db.Close() // close jika gak ada koneksi
+
+	ctx := context.Background() // membuat context dasar
+	// username := "rio'; #" // aman dari sql injection
+	username := "rio"
+	password := "achyar"
+	query := "SELECT username from user where username = ? and password = ? LIMIT 1" // ambil kolom username dari table user cari user dengan username (? dai inputan user) dan password (? inputan dari user) ambil 1 baris data aja
+	fmt.Println(query)
+
+	rows, err := db.QueryContext(ctx, query, username, password) // kirim data as parameter buat aman dari sql injection
+	if err != nil { // kalo error
+		panic(err) // hentikan app
+	}
+
+	if rows.Next() {  // akan cek data jika masih ada kembalikan true jika sudah tidak ada kembalikan false
+		var username string // representasi varchar
+		err := rows.Scan(&username) // membaca tiap data
+		if err != nil { // jika ada error
+			panic(err)
+		}
+		fmt.Println("Oke Login Bang", username) // tampilkan data
+	} else {
+		fmt.Println("Gak cocok bosku")
+	}
+	
+
+
+	defer rows.Close() // tutup function ketika selesai di pakai
+}
+
+// unning tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestSqlInjectionSafe$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestSqlInjectionSafe
+// Connected
+// SELECT username from user where username = ? and password = ? LIMIT 1 {aman}
+// Gak cocok bosku
+// --- PASS: TestSqlInjectionSafe (0.04s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.582s
+
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestSqlInjectionSafe$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestSqlInjectionSafe
+// Connected
+// SELECT username from user where username = ? and password = ? LIMIT 1
+// Oke Login Bang rio
+// --- PASS: TestSqlInjectionSafe (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.756s
+
+
+
+func TestExecSqlSafe(t *testing.T) {
+	db := conn.GetConnection() // connect ke db
+	defer db.Close() // close jika gak ada koneksi
+
+	ctx := context.Background() // membuat context dasar
+	query := "INSERT INTO customer(id, name) VALUES(?, ?)" // ? = agar input data aman dari sql injection
+	id := "4"
+	name := "zeus"
+
+	_, err := db.ExecContext(ctx, query, id, name) // masukin data ke db with param context + query + sql param
+	if err != nil { // kalo error
+		panic(err) // hentikan app
+	}
+	fmt.Println("Data Ke input")
+
+}
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestExecSqlSafe$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestExecSqlSafe
+// Connected
+// Data Ke input
+// --- PASS: TestExecSqlSafe (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.558s
