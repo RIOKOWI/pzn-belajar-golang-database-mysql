@@ -51,6 +51,27 @@
 ---
 
 
+# Database Driver
+## Database Driver
+
+- Sebelum kita membuat kode program menggunakan database di Go-Lang, terlebih dahulu kita wajib menambahkan driver database nya
+- Tanpa driver database, maka package database di Go-Lang tidak mengerti apapun, karena hanya berisi kontrak interface saja
+- [https://golang.org/s/sqldrivers](https://golang.org/s/sqldrivers)
+
+## Menambah Module Database MySQL
+```bash
+go get -u github.com/go-sql-driver/mysql 
+```
+
+
+contoh di file :
+- [go.sum](go.sum)
+- [go.mod](go.mod)
+- [tests\db_test.go](tests\db_test.go)
+
+
+---
+
 
 
 
