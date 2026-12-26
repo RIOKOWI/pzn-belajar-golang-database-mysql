@@ -68,3 +68,17 @@ select * from user
 
 INSERT INTO user (username, password)
 VALUES("admin", "admin")
+
+
+
+-- buat tabel comment
+create Table comments(
+    id int NOT null AUTO_INCREMENT,
+    email VARCHAR(100) not NULL,
+    comment TEXT,
+    PRIMARY KEY(id)
+
+) engine = innodb;
+
+desc comments
+

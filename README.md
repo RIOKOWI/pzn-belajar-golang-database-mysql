@@ -296,7 +296,8 @@ contoh di file :
 
 
 contoh di file :
-- []()
+- [query.sql](query.sql)
+- [tests\query_test.go](tests\query_test.go)
 
 
 ---

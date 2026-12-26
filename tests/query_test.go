@@ -317,3 +317,42 @@ func TestExecSqlSafe(t *testing.T) {
 // --- PASS: TestExecSqlSafe (0.01s)
 // PASS
 // ok      pzn-belajar-golang-database-mysql/tests 1.558s
+
+func TestAutoIncrement(t *testing.T) {
+	db := conn.GetConnection() // connect ke db
+	defer db.Close() // close jika gak ada koneksi
+
+	ctx := context.Background() // membuat context dasar
+	query := "INSERT INTO comments(email, comment) VALUES(?, ?)" // ? = agar input data aman dari sql injection
+	email := "cungpret@gogo.com"
+	name := "rating buruk"
+
+	result, err := db.ExecContext(ctx, query, email, name) // masukin data ke db with param context + query + sql param
+	if err != nil { // kalo error
+		panic(err) // hentikan app
+	}
+	lastId, err := result.LastInsertId() // untuk lihat id terakhir comment
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("Comment ter input dengan id :", lastId) // tampilkan sukses + id comment
+
+}
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestAutoIncrement$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestAutoIncrement
+// Connected
+// Comment ter input dengan id : 1 {}
+// --- PASS: TestAutoIncrement (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.563s
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestAutoIncrement$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestAutoIncrement
+// Connected
+// Comment ter input dengan id : 3
+// --- PASS: TestAutoIncrement (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.587s
