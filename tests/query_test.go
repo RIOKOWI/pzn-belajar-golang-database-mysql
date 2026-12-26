@@ -5,6 +5,7 @@ import (
 	"fmt"
 	conn "pzn-belajar-golang-database-mysql"
 	"testing"
+	"time"
 
 	_ "github.com/go-sql-driver/mysql"
 )
@@ -72,3 +73,68 @@ func TestQueryContext(t *testing.T) {
 // --- PASS: TestQueryContext (0.00s)
 // PASS
 // ok      pzn-belajar-golang-database-mysql/tests 1.394s
+
+
+func TestQuerySqlComplex(t *testing.T){
+	db := conn.GetConnection() // connect ke db
+	defer db.Close() // close jika gak ada koneksi
+
+	ctx := context.Background() // membuat context dasar
+	query := "SELECT id, name, email, balance, rating, created_at, birth_date, married FROM customer" // please mention each column
+
+	rows, err := db.QueryContext(ctx, query) // lihat data di db with param context + query
+	if err != nil { // kalo error
+		panic(err) // hentikan app
+	}
+
+	for rows.Next() { // akan cek data jika masih ada kembalikan true jika sudah tidak ada kembalikan flase
+		var id, name, email string // representasi varchar di sql
+		var balance int32 // representasi integer di sql
+		var rating float64 // representasi double di sql
+		var createdAt, birthDate time.Time // representasi data di sql
+		var married bool // representasi boolean di sql
+		err := rows.Scan(&id, &name, &email, &balance, &rating, &createdAt, &birthDate, &married) // membaca tiap data
+		if err != nil { // jika ada error
+			panic(err)
+		}
+		fmt.Println("===========================")
+		fmt.Println("id :", id) // tampilkan data
+		fmt.Println("name :", name) // tampilkan data
+		fmt.Println("email :", email) // tampilkan data
+		fmt.Println("balance :", balance) // tampilkan data
+		fmt.Println("rating :", rating) // tampilkan data
+		fmt.Println("created_at :", createdAt) // tampilkan data
+		fmt.Println("birth_date :", birthDate) // tampilkan data
+		fmt.Println("married :", married) // tampilkan data
+
+	}
+
+
+	defer rows.Close() // tutup function ketika selesai di pakai	
+}
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestQuerySqlComplex$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestQuerySqlComplex
+// Connected
+// ===========================
+// id : 1
+// name : rio
+// email : rio@gauu.com
+// balance : 100000000
+// rating : 4.9
+// created_at : 2026-12-26 13:47:27 +0000 UTC
+// birth_date : 2004-11-23 00:00:00 +0000 UTC
+// married : false
+// ===========================
+// id : 2
+// name : achyar
+// email : bob@gauu.com
+// balance : 1000000000
+// rating : 4
+// created_at : 2026-12-26 13:47:27 +0000 UTC
+// birth_date : 2000-11-11 00:00:00 +0000 UTC
+// married : false
+// --- PASS: TestQuerySqlComplex (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 2.112s

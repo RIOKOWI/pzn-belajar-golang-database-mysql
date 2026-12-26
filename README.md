@@ -152,7 +152,81 @@ contoh di file :
 
 
 contoh di file :
-- []()
+- [tests\query_test.go](tests\query_test.go)
+
+
+---
+
+
+# Tipe Data Column
+## Tipe Data Column
+
+
+- Sebelumnya kita hanya membuat table dengan tipe data di kolom nya berupa VARCHAR
+- Untuk VARCHAR di database, biasanya kita gunakan String di Golang
+- Bagaimana dengan tipe data yang lain?
+- Apa representasinya di Golang, misal tipe data timestamp, date dan lain-lain
+
+
+## Mapping Tipe Data
+
+
+| Tipe Data Database              | Tipe Data Golang |
+|---------------------------------|------------------|
+| VARCHAR, CHAR                   | string           |
+| INT, BIGINT                     | int32, int64     |
+| FLOAT, DOUBLE                   | float32, float64 |
+| BOOLEAN                         | bool             |
+| DATE, DATETIME, TIME, TIMESTAMP | time.Time        |
+
+
+
+## Error Tipe Data Date
+```bash
+Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestQuerySqlComplex$ pzn-belajar-golang-database-mysql/tests
+
+=== RUN   TestQuerySqlComplex
+Connected
+--- FAIL: TestQuerySqlComplex (0.01s)
+panic: sql: Scan error on column index 5, name "created_at": unsupported Scan, storing driver.Value type []uint8 into type *time.Time [recovered, repanicked]
+```
+
+- Secara default, Driver MySQL untuk Golang akan melakukan query tipe data DATE, DATETIME, TIMESTAMP menjadi []byte / []uint8. Dimana ini bisa dikonversi menjadi String, lalu di parsing menjadi time.Time
+- Namun hal ini merepotkan jika dilakukan manual, kita bisa meminta Driver MySQL untuk Golang secara otomatis melakukan parsing dengan menambahkan parameter parseDate=true
+
+
+
+## Nullable Type
+
+
+- Golang database tidak mengerti dengan tipe data NULL di database
+- Oleh karena itu, khusus untuk kolom yang bisa NULL di database, akan jadi masalah jika kita melakukan Scan secara bulat-bulat menggunakan tipe data representasinya di Golang
+
+
+## Error Data Null
+
+
+- Konversi secara otomatis NULL tidak didukung oleh Driver MySQL Golang
+- Oleh karena itu, khusus tipe kolom yang bisa NULL, kita perlu menggunakan tipe data yang ada dalam package sql
+
+
+
+## Tipe Data Nullable
+
+
+
+| Tipe Data Golang | Tipe Data Nullable       |
+|------------------|--------------------------|
+| string           | database/sql.NullString  |
+| bool             | database/sql.NullBool    |
+| float64          | database/sql.NullFloat64 |
+| int32            | database/sql.NullInt32   |
+| int64            | database/sql.NullInt64   |
+| time.Time        | database/sql.NullTime    |
+
+
+contoh di file :
+- [query.sql](query.sql)
 
 
 ---

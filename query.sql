@@ -7,3 +7,40 @@ CREATE TABLE customer (
     name VARCHAR(100) NOT NULL,
     PRIMARY KEY (id)
 ) ENGINE = InnoDB;
+
+-- hapus semua data di tabel
+DELETE from customer
+
+select * FROM customer;
+
+-- tambah kolum baru
+ALTER Table customer
+    add column email VARCHAR(100),
+    add column balance INTEGER DEFAULT 0,
+    add column rating DOUBLE DEFAULT 0.0,
+    add column created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    add column birth_date DATE,
+    add column married BOOLEAN DEFAULT false;
+
+
+-- lihat semua kolom dan tipe data
+desc customer;
+
+-- nambahin data
+insert into customer(id, name, email, balance, rating, birth_date, married)
+VALUES(
+    '1',
+    'rio',
+    'rio@gauu.com',
+    100000000,
+    4.9,
+    '2004-11-23'
+),
+(
+    '2',
+    'achyar',
+    'bob@gauu.com',
+    1000000000,
+    4,
+    '2000-11-11'
+);
