@@ -197,14 +197,16 @@ panic: sql: Scan error on column index 5, name "created_at": unsupported Scan, s
 
 
 ## Nullable Type
-
-
 - Golang database tidak mengerti dengan tipe data NULL di database
 - Oleh karena itu, khusus untuk kolom yang bisa NULL di database, akan jadi masalah jika kita melakukan Scan secara bulat-bulat menggunakan tipe data representasinya di Golang
 
 
 ## Error Data Null
+```bash
+--- FAIL: TestQuerySqlComplex (0.01s)
+panic: sql: Scan error on column index 2, name "email": converting NULL to string is unsupported [recovered, repanicked]
 
+```
 
 - Konversi secara otomatis NULL tidak didukung oleh Driver MySQL Golang
 - Oleh karena itu, khusus tipe kolom yang bisa NULL, kita perlu menggunakan tipe data yang ada dalam package sql
@@ -227,6 +229,8 @@ panic: sql: Scan error on column index 5, name "created_at": unsupported Scan, s
 
 contoh di file :
 - [query.sql](query.sql)
+- [database.go](database.go)
+- [tests\query_test.go](tests\query_test.go)
 
 
 ---

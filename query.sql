@@ -44,3 +44,14 @@ VALUES(
     4,
     '2000-11-11'
 );
+
+insert into customer(id, name, email, balance, rating, birth_date, married)
+VALUES(
+    '3',
+    'mo',
+    NULL,
+    1000,
+    5.0,
+    '2002-11-23',
+    true
+);

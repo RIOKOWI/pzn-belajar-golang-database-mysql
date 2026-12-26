@@ -2,6 +2,7 @@ package tests
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	conn "pzn-belajar-golang-database-mysql"
 	"testing"
@@ -88,7 +89,8 @@ func TestQuerySqlComplex(t *testing.T){
 	}
 
 	for rows.Next() { // akan cek data jika masih ada kembalikan true jika sudah tidak ada kembalikan flase
-		var id, name, email string // representasi varchar di sql
+		var id, name string // representasi varchar di sql
+		var email sql.NullString
 		var balance int32 // representasi integer di sql
 		var rating float64 // representasi double di sql
 		var createdAt, birthDate time.Time // representasi data di sql
@@ -100,7 +102,9 @@ func TestQuerySqlComplex(t *testing.T){
 		fmt.Println("===========================")
 		fmt.Println("id :", id) // tampilkan data
 		fmt.Println("name :", name) // tampilkan data
-		fmt.Println("email :", email) // tampilkan data
+		if email.Valid {
+			fmt.Println("email :", email.String) // biar tampilan nya gak kayak struct
+		}
 		fmt.Println("balance :", balance) // tampilkan data
 		fmt.Println("rating :", rating) // tampilkan data
 		fmt.Println("created_at :", createdAt) // tampilkan data
@@ -138,3 +142,36 @@ func TestQuerySqlComplex(t *testing.T){
 // --- PASS: TestQuerySqlComplex (0.01s)
 // PASS
 // ok      pzn-belajar-golang-database-mysql/tests 2.112s
+
+
+// === RUN   TestQuerySqlComplex
+// Connected
+// ===========================
+// id : 1
+// name : rio
+// email : rio@gauu.com
+// balance : 100000000
+// rating : 4.9
+// created_at : 2026-12-26 13:47:27 +0000 UTC
+// birth_date : 2004-11-23 00:00:00 +0000 UTC
+// married : false
+// ===========================
+// id : 2
+// name : achyar
+// email : bob@gauu.com
+// balance : 1000000000
+// rating : 4
+// created_at : 2026-12-26 13:47:27 +0000 UTC
+// birth_date : 2000-11-11 00:00:00 +0000 UTC
+// married : false
+// ===========================
+// id : 3
+// name : mo
+// balance : 1000
+// rating : 5
+// created_at : 2026-12-26 14:12:50 +0000 UTC
+// birth_date : 2002-11-23 00:00:00 +0000 UTC
+// married : true
+// --- PASS: TestQuerySqlComplex (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.821s
