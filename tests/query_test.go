@@ -175,3 +175,58 @@ func TestQuerySqlComplex(t *testing.T){
 // --- PASS: TestQuerySqlComplex (0.01s)
 // PASS
 // ok      pzn-belajar-golang-database-mysql/tests 1.821s
+
+
+
+func TestSqlInjection(t *testing.T){
+	db := conn.GetConnection() // connect ke db
+	defer db.Close() // close jika gak ada koneksi
+
+	ctx := context.Background() // membuat context dasar
+	username := "rio' #" // sql injection
+	password := "achyar"
+	query := "SELECT username from user where username = '"+ username +"' and password = '"+ password +"' LIMIT 1" // ambil kolom username dari table user cari user dengan username (rio inputan dari user) dan password (achyar inputan dari user) ambil 1 baris data aja
+	fmt.Println(query)
+
+	rows, err := db.QueryContext(ctx, query) // lihat data di db with param context + query
+	if err != nil { // kalo error
+		panic(err) // hentikan app
+	}
+
+	if rows.Next() {  // akan cek data jika masih ada kembalikan true jika sudah tidak ada kembalikan false
+		var username string // representasi varchar
+		err := rows.Scan(&username) // membaca tiap data
+		if err != nil { // jika ada error
+			panic(err)
+		}
+		fmt.Println("Oke Login Bang", username) // tampilkan data
+	} else {
+		fmt.Println("Gak cocok bosku")
+	}
+	
+
+
+	defer rows.Close() // tutup function ketika selesai di pakai
+}
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestSqlInjection$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestSqlInjection
+// Connected
+// Oke Login Bang rio
+// --- PASS: TestSqlInjection (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.509s
+
+
+
+// sql injection
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestSqlInjection$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestSqlInjection
+// Connected
+// SELECT username from user where username = 'rio' #' and password = 'achyar' LIMIT 1 {# = command untuk query sql jadi setelah # gabakal di execute makanya login berhasil karena cuma cek username doang }
+// Oke Login Bang rio
+// --- PASS: TestSqlInjection (0.01s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 2.173s

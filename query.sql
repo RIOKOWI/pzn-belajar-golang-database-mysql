@@ -67,4 +67,4 @@ create table user(
 select * from user
 
 INSERT INTO user (username, password)
-VALUES("rio", "achyar")
+VALUES("admin", "admin")
