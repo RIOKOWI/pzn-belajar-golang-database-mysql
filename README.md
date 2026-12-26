@@ -344,7 +344,8 @@ contoh di file :
 
 
 contoh di file :
-- []()
+- [tests\query_test.go](tests\query_test.go)
+
 
 
 ---

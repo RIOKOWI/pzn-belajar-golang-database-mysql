@@ -420,3 +420,60 @@ func TestPrepareStatement(t *testing.T) {
 // --- PASS: TestPrepareStatement (0.02s)
 // PASS
 // ok      pzn-belajar-golang-database-mysql/tests 1.715s
+
+
+
+// DATABASE TRANSACTION
+func TestTransaction(t *testing.T){
+	db := conn.GetConnection()
+	defer db.Close()
+
+	ctx := context.Background()
+	tx, err := db.Begin() // memulai transaksi
+	if err != nil {
+		panic(err)
+	}
+	
+	// lakukan trasansaksi
+	query := "INSERT INTO comments(email, comment) VALUES(?, ?)" // ? = agar input data aman dari sql 
+	for i := 0; i < 10; i++ { // perulangan untuk input 10 data
+		email := "rio" + strconv.Itoa(i) + "@gago.com" // masukan data email dengan param email
+		comment := "comment ke : " + strconv.Itoa(i) // masukan data comment dengan param comment
+		result, err := tx.ExecContext(ctx, query, email, comment) // eksekusi/masukan data
+		if err != nil { // cek kalo ada error
+			panic(err)
+		}
+		
+		lastCommentId, err := result.LastInsertId() // melihat id comment terakhir
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println("Comment id : ", lastCommentId) // tampilkan id komen terakhir sampai datanya habis
+		
+	}
+
+	// err = tx.Commit() // kirim/commit transaksi
+	err = tx.Rollback() // batalkan transaksi
+	if err != nil {
+		panic(err)
+	}
+
+}
+
+// Running tool: C:\Program Files\Go\bin\go.exe test -test.fullpath=true -timeout 30s -run ^TestTransactio$ pzn-belajar-golang-database-mysql/tests
+
+// === RUN   TestTransactio
+// Connected
+// Comment id :  14
+// Comment id :  15
+// Comment id :  16
+// Comment id :  17
+// Comment id :  18
+// Comment id :  19
+// Comment id :  20
+// Comment id :  21
+// Comment id :  22
+// Comment id :  23
+// --- PASS: TestTransactio (0.02s)
+// PASS
+// ok      pzn-belajar-golang-database-mysql/tests 1.732s
