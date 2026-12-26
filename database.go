@@ -9,7 +9,7 @@ import (
 )
 
 func GetConnection() *sql.DB{
-	db, err := sql.Open("mysql", "root:@tcp(127.0.0.1:3306)/cungpret") // ("driver", "username:pass@tcp(host:port)/namadb")
+	db, err := sql.Open("mysql", "root:@tcp(127.0.0.1:3306)/go_mysql") // ("driver", "username:pass@tcp(host:port)/namadb")
 	if err != nil { // jika ada error
 		panic(err) // hentikan program dan tampilkan errornya
 	} else {
