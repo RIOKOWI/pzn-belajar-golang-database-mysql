@@ -372,7 +372,10 @@ contoh di file :
 - Misal ketika kita query ke Repository, dibanding mengembalikan array, alangkah baiknya Repository melakukan konversi terlebih dahulu ke struct Entity / Model, sehingga kita tinggal menggunakan objectnya saja
 
 contoh di file :
-- []()
+- [entity\comment.go](entity\comment.go)
+- [repository\comment_repository.go](repository\comment_repository.go)
+- [repository\comment_repository_impl.go](repository\comment_repository_impl.go)
+- [tests\comment_repository_impl_test.go](tests\comment_repository_impl_test.go)
 
 
 ---
