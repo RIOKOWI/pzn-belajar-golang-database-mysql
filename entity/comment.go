@@ -1,8 +1,8 @@
 package entity
 
-// representasi column pada tabel comment
+// representasi column/field pada tabel comment
 type Comment struct{
-	Id string
+	Id int32
 	Email string
 	Comment string
 }
